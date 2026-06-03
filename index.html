@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Coach IA" />
+  <meta name="description" content="Tu coach deportivo de élite personalizado con IA." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <title>Coach de Élite IA — Nico</title>
+  <style>
+    :root {
+      --bg: #0a0a0a; --bg2: #111; --bg3: #1a1a1a; --bg4: #222;
+      --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.14);
+      --text: #f0f0f0; --text2: #888; --text3: #444;
+      --accent: #c8f135; --accent2: #a8d120;
+      --accent-dim: rgba(200,241,53,0.12); --accent-dim2: rgba(200,241,53,0.05);
+      --red: #ff5c5c; --blue: #4fa3ff; --orange: #ff9a3c; --purple: #b47fff;
+      --font-d: 'Barlow Condensed', sans-serif; --font-b: 'Barlow', sans-serif;
+      --r: 14px; --rs: 8px;
+      --sat: env(safe-area-inset-top,0px); --sab: env(safe-area-inset-bottom,0px);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-b);}
+    .app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding-top:var(--sat);}
+
+    /* HEADER */
+    .header{padding:16px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+    .header-avatar{width:44px;height:44px;border-radius:50%;background:var(--accent-dim);border:1.5px solid rgba(200,241,53,0.4);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+    .header-info{}
+    .header h1{font-family:var(--font-d);font-size:22px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--accent);line-height:1;}
+    .header-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+    .header-right{margin-left:auto;text-align:right;}
+    .day-badge{font-family:var(--font-d);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--border2);color:var(--text2);}
+    .day-badge.faena{border-color:rgba(200,241,53,0.4);color:var(--accent);background:var(--accent-dim);}
+    .day-badge.transicion{border-color:rgba(255,154,60,0.4);color:var(--orange);background:rgba(255,154,60,0.08);}
+
+    /* TABS */
+    .tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px 14px;gap:7px;border-bottom:1px solid var(--border);}
+    .tabs::-webkit-scrollbar{display:none;}
+    .tab-btn{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 14px;border-radius:var(--rs);border:1px solid var(--border);background:var(--bg2);color:var(--text3);cursor:pointer;font-family:var(--font-d);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:all 0.15s;}
+    .tab-btn i{font-size:19px;}
+    .tab-btn.active{background:var(--accent-dim);border-color:rgba(200,241,53,0.35);color:var(--accent);}
+
+    /* CONTENT */
+    .content{flex:1;overflow-y:auto;padding:14px;padding-bottom:calc(70px + var(--sab));}
+    .panel{display:none;} .panel.active{display:block;}
+
+    /* CONTEXT BANNER */
+    .ctx-banner{background:var(--accent-dim2);border:1px solid rgba(200,241,53,0.15);border-radius:var(--rs);padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start;}
+    .ctx-banner i{color:var(--accent);font-size:15px;flex-shrink:0;margin-top:2px;}
+    .ctx-banner-text{font-size:12px;line-height:1.5;color:var(--text2);}
+    .ctx-banner-text strong{color:var(--accent);font-size:10px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:2px;}
+
+    /* INFO CARD (perfil fijo) */
+    .info-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;}
+    .info-pill{background:var(--bg3);border-radius:99px;padding:4px 10px;font-size:11px;color:var(--text2);display:flex;align-items:center;gap:4px;}
+    .info-pill i{font-size:13px;color:var(--accent);}
+
+    /* SECTION TITLE */
+    .st{font-family:var(--font-d);font-size:17px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+    .st i{color:var(--accent);}
+
+    /* FIELDS */
+    .fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+    .fg label{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;font-family:var(--font-d);font-weight:700;}
+    .fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--font-b);font-size:14px;padding:10px 12px;width:100%;transition:border-color 0.15s;appearance:none;}
+    .fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:rgba(200,241,53,0.35);}
+    .fg textarea{min-height:68px;resize:vertical;line-height:1.5;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+    /* TOGGLE GROUP */
+    .toggle-group{display:flex;gap:6px;margin-bottom:12px;}
+    .toggle-btn{flex:1;padding:9px;border-radius:var(--rs);border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-family:var(--font-d);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;text-align:center;}
+    .toggle-btn.active{background:var(--accent-dim);border-color:rgba(200,241,53,0.4);color:var(--accent);}
+
+    /* BTN */
+    .btn{width:100%;padding:13px;border-radius:var(--r);border:none;background:var(--accent);color:#0a0a0a;font-family:var(--font-d);font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.15s;margin-bottom:14px;}
+    .btn:hover{background:var(--accent2);}
+    .btn:disabled{opacity:0.35;cursor:not-allowed;}
+    .btn.sec{background:transparent;color:var(--accent);border:1px solid rgba(200,241,53,0.35);}
+    .btn.sec:hover{background:var(--accent-dim);}
+    .btn.danger{background:transparent;color:var(--red);border:1px solid rgba(255,92,92,0.3);}
+    .btn.danger:hover{background:rgba(255,92,92,0.08);}
+
+    /* QUICK */
+    .ql{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;font-family:var(--font-d);font-weight:700;margin-bottom:6px;}
+    .quick-list{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+    .qq{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text2);font-size:12px;padding:8px 12px;text-align:left;cursor:pointer;transition:all 0.12s;line-height:1.4;}
+    .qq:hover{border-color:var(--border2);color:var(--text);}
+
+    /* RESPONSE */
+    .resp{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;font-size:13px;line-height:1.75;color:var(--text);white-space:pre-wrap;margin-top:4px;}
+    .resp.loading{color:var(--text3);font-style:italic;}
+    .resp.hidden{display:none;}
+
+    .divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+
+    /* DIARIO */
+    .macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;}
+    .macro-cell{background:var(--bg3);border-radius:var(--rs);padding:9px 4px;text-align:center;border:1px solid var(--border);}
+    .macro-cell input{background:transparent;border:none;color:var(--accent);font-family:var(--font-d);font-size:18px;font-weight:700;width:100%;text-align:center;padding:0;}
+    .macro-cell input:focus{outline:none;}
+    .macro-cell input::placeholder{color:var(--text3);font-size:14px;}
+    .macro-cell .ml{font-size:9px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px;}
+
+    /* HISTORIAL */
+    .summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;}
+    .summary-date{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;font-family:var(--font-d);font-weight:700;margin-bottom:6px;}
+    .mbadges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+    .mb{font-size:10px;padding:2px 7px;border-radius:99px;font-family:var(--font-d);font-weight:700;letter-spacing:0.5px;}
+    .mb.k{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(200,241,53,0.25);}
+    .mb.p{background:rgba(79,163,255,0.1);color:var(--blue);border:1px solid rgba(79,163,255,0.25);}
+    .mb.c{background:rgba(255,154,60,0.1);color:var(--orange);border:1px solid rgba(255,154,60,0.25);}
+    .mb.g{background:rgba(255,92,92,0.08);color:var(--red);border:1px solid rgba(255,92,92,0.2);}
+    .summary-text{font-size:12px;color:var(--text2);line-height:1.65;white-space:pre-wrap;max-height:200px;overflow-y:auto;}
+    .show-more{font-size:11px;color:var(--accent);background:none;border:none;cursor:pointer;padding:4px 0;font-family:var(--font-d);letter-spacing:1px;text-transform:uppercase;}
+    .empty-state{text-align:center;padding:40px 20px;color:var(--text3);}
+    .empty-state i{font-size:36px;display:block;margin-bottom:10px;}
+    .empty-state p{font-size:12px;line-height:1.6;}
+
+    /* ESCENARIO CHEF */
+    .escenario-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;}
+    .esc-title{font-family:var(--font-d);font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+    .esc-title i{color:var(--accent);}
+    .esc-desc{font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:10px;}
+
+    /* SCENARIO INDICATOR */
+    .scenario-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-family:var(--font-d);font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:12px;}
+    .scenario-pill.jueves{background:rgba(180,127,255,0.12);color:var(--purple);border:1px solid rgba(180,127,255,0.3);}
+    .scenario-pill.domingo{background:rgba(79,163,255,0.1);color:var(--blue);border:1px solid rgba(79,163,255,0.25);}
+    .scenario-pill.normal{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(200,241,53,0.3);}
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-avatar">⚡</div>
+    <div class="header-info">
+      <h1>Coach IA — Nico</h1>
+      <div class="header-sub">Objetivo: definición muscular élite</div>
+    </div>
+    <div class="header-right">
+      <div class="day-badge" id="day-badge">...</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('nutricion',this)"><i class="ti ti-apple"></i>Nutrición</button>
+    <button class="tab-btn" onclick="switchTab('entrenamiento',this)"><i class="ti ti-barbell"></i>Entreno</button>
+    <button class="tab-btn" onclick="switchTab('chef',this)"><i class="ti ti-chef-hat"></i>Chef</button>
+    <button class="tab-btn" onclick="switchTab('compras',this)"><i class="ti ti-shopping-cart"></i>Compras</button>
+    <button class="tab-btn" onclick="switchTab('diario',this)"><i class="ti ti-notebook"></i>Diario</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ══════════════════════════════ NUTRICIÓN ══════════════════════════════ -->
+    <div class="panel active" id="panel-nutricion">
+      <div id="ctx-nutricion"></div>
+      <div class="st"><i class="ti ti-apple"></i> Nutricionista</div>
+
+      <!-- Perfil fijo -->
+      <div class="info-card">
+        <div class="info-pill"><i class="ti ti-user"></i> Nico, 33 años</div>
+        <div class="info-pill"><i class="ti ti-ruler"></i> 1,74 m</div>
+        <div class="info-pill"><i class="ti ti-weight"></i> 78 kg</div>
+        <div class="info-pill"><i class="ti ti-target"></i> Definición élite</div>
+        <div class="info-pill" id="pill-contexto-dia"></div>
+      </div>
+
+      <!-- Objetivo calórico -->
+      <div class="fg"><label>Objetivo del día</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="obj-deficit" onclick="setObjetivo('deficit',this)">🔥 Déficit</button>
+          <button class="toggle-btn" id="obj-mantenimiento" onclick="setObjetivo('mantenimiento',this)">⚖️ Mantención</button>
+          <button class="toggle-btn" id="obj-superavit" onclick="setObjetivo('superavit',this)">💪 Superávit</button>
+        </div>
+      </div>
+
+      <!-- ¿Entrenas hoy? -->
+      <div class="fg"><label>¿Entrenas hoy?</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="train-si" onclick="setEntrena('si',this)">✅ Sí</button>
+          <button class="toggle-btn" id="train-no" onclick="setEntrena('no',this)">❌ No</button>
+        </div>
+      </div>
+
+      <!-- ¿Qué comiste hasta ahora? -->
+      <div class="fg"><label>¿Qué comiste hasta ahora?</label>
+        <textarea id="n-comido" placeholder="Ej: Desayuno — avena 80g, 2 huevos, plátano. Almuerzo — arroz 150g, pechuga 200g..."></textarea>
+      </div>
+
+      <!-- Contexto día (faena/casa) -->
+      <div class="fg"><label>Contexto del día</label>
+        <select id="n-contexto-dia">
+          <option value="faena-desayuno">🏗️ Lunes — llegada a faena (desde desayuno)</option>
+          <option value="faena-normal">🏗️ Martes / Miércoles — día completo faena</option>
+          <option value="faena-jueves-am">🏗️ Jueves AM — faena hasta 15:00</option>
+          <option value="jueves-pm">🌆 Jueves PM — libre desde ~19:30</option>
+          <option value="finde">🏠 Viernes / Sábado / Domingo — casa</option>
+        </select>
+      </div>
+
+      <div class="fg"><label>¿Algo más a considerar?</label>
+        <textarea id="n-extra" placeholder="Ej: Cené tarde, estoy con poca hambre, tengo reunión al mediodía..."></textarea>
+      </div>
+
+      <button class="btn" id="btn-nutricion" onclick="consultar('nutricion')">
+        <i class="ti ti-send"></i> Planificar lo que queda del día
+      </button>
+
+      <div class="ql">Consultas rápidas</div>
+      <div class="quick-list">
+        <button class="qq" onclick="quickN('¿Cuántas calorías y macros necesito hoy según mi objetivo y si entreno o no?')">¿Cuántas calorías y macros necesito hoy?</button>
+        <button class="qq" onclick="quickN('Analizá los macros que ya comí y decime qué me falta para cerrar bien el día.')">Analizar macros del día y qué falta</button>
+        <button class="qq" onclick="quickN('Dame un plan de comidas para el resto del día optimizado para mi objetivo de definición muscular.')">Plan de comidas para el resto del día</button>
+        <button class="qq" onclick="quickN('¿Qué debería comer antes y después de entrenar hoy para máximo rendimiento y recuperación?')">Pre y post entreno ideal para hoy</button>
+      </div>
+      <div class="resp hidden" id="resp-nutricion"></div>
+    </div>
+
+    <!-- ══════════════════════════════ ENTRENAMIENTO ══════════════════════════════ -->
+    <div class="panel" id="panel-entrenamiento">
+      <div id="ctx-entrenamiento"></div>
+      <div class="st"><i class="ti ti-barbell"></i> Preparador Físico</div>
+
+      <div class="info-card">
+        <div class="info-pill"><i class="ti ti-target"></i> Definición muscular élite</div>
+        <div class="info-pill"><i class="ti ti-weight"></i> 78 kg / 1,74 m</div>
+      </div>
+
+      <!-- Lesiones / restricciones -->
+      <div class="fg"><label>Lesiones o restricciones hoy</label>
+        <textarea id="e-lesion" placeholder="Ej: Molestia en hombro derecho, rodilla, sin restricciones..."></textarea>
+      </div>
+
+      <!-- ¿Dónde entrenas? -->
+      <div class="fg"><label>¿Dónde entrenas?</label>
+        <div class="toggle-group" style="flex-wrap:wrap;">
+          <button class="toggle-btn active" id="gym-completo" onclick="setGym('gimnasio completo',this)">🏋️ Gym</button>
+          <button class="toggle-btn" id="gym-faena" onclick="setGym('equipamiento básico de faena',this)">🏗️ Faena</button>
+          <button class="toggle-btn" id="gym-casa" onclick="setGym('casa, peso corporal',this)">🏠 Casa</button>
+          <button class="toggle-btn" id="gym-aire" onclick="setGym('al aire libre',this)">🌳 Exterior</button>
+        </div>
+      </div>
+
+      <!-- Última rutina (si no hay resumen) -->
+      <div class="fg" id="ultima-rutina-field">
+        <label>¿Qué entrenaste la última vez? <span style="color:var(--text3);font-size:9px;">(si no hay resumen del día anterior)</span></label>
+        <textarea id="e-ultima" placeholder="Ej: Ayer hice pierna — sentadillas, prensa, extensiones. O pega 'sin datos'..."></textarea>
+      </div>
+
+      <div class="fg"><label>Tu consulta</label>
+        <textarea id="e-consulta" placeholder="Ej: Arma mi rutina de hoy, cuánto descanso necesito, qué grupo muscular toca..."></textarea>
+      </div>
+
+      <button class="btn" id="btn-entrenamiento" onclick="consultar('entrenamiento')">
+        <i class="ti ti-send"></i> Consultar preparador
+      </button>
+
+      <div class="ql">Consultas rápidas</div>
+      <div class="quick-list">
+        <button class="qq" onclick="quickE('Armá mi rutina de hoy teniendo en cuenta mi objetivo de definición, donde entreno y las últimas sesiones para no repetir grupos musculares.')">Rutina de hoy (sin repetir grupos)</button>
+        <button class="qq" onclick="quickE('¿Cuántos días de descanso necesito y cuál sería el orden óptimo de grupos musculares esta semana?')">Planificación semanal de grupos musculares</button>
+        <button class="qq" onclick="quickE('Tengo una molestia/lesión, dame una rutina adaptada que no la empeore pero que igual sea efectiva.')">Rutina adaptada a lesión o molestia</button>
+      </div>
+      <div class="resp hidden" id="resp-entrenamiento"></div>
+    </div>
+
+    <!-- ══════════════════════════════ CHEF ══════════════════════════════ -->
+    <div class="panel" id="panel-chef">
+      <div id="ctx-chef"></div>
+      <div class="st"><i class="ti ti-chef-hat"></i> Chef Deportivo</div>
+
+      <!-- Escenario automático -->
+      <div id="chef-scenario-pill"></div>
+
+      <div id="chef-escenarios">
+
+        <!-- ESCENARIO JUEVES -->
+        <div class="escenario-card" id="esc-jueves" style="display:none;">
+          <div class="esc-title"><i class="ti ti-calendar-event"></i> Escenario Jueves PM → Domingo</div>
+          <div class="esc-desc">Planificás comidas del jueves noche, viernes, sábado y domingo. Sin restricción de transporte, podés cocinar libremente.</div>
+          <div class="fg"><label>Macros objetivo (de la nutricionista)</label>
+            <textarea id="chef-macros-jueves" placeholder="Ej: 2000 kcal, 160g proteína, 180g carbs, 60g grasas. Déficit calórico."></textarea>
+          </div>
+          <div class="fg"><label>Restricciones / preferencias</label>
+            <input type="text" id="chef-rest-jueves" placeholder="Sin gluten, no me gusta el brócoli..." />
+          </div>
+          <button class="btn" id="btn-chef-jueves" onclick="consultarChef('jueves')">
+            <i class="ti ti-send"></i> Planificar Jueves PM — Domingo
+          </button>
+          <div class="resp hidden" id="resp-chef-jueves"></div>
+        </div>
+
+        <!-- ESCENARIO DOMINGO -->
+        <div class="escenario-card" id="esc-domingo" style="display:none;">
+          <div class="esc-title"><i class="ti ti-backpack"></i> Escenario Domingo → Semana de Faena</div>
+          <div class="esc-desc">Planificás la semana laboral: lunes desayuno en faena, hasta jueves 15:00. Todo debe ser práctico, transportable (con o sin cadena de frío), fácil de calentar o comer frío.</div>
+          <div class="fg"><label>Macros objetivo (de la nutricionista)</label>
+            <textarea id="chef-macros-domingo" placeholder="Ej: 2000 kcal, 160g proteína, 180g carbs, 60g grasas. Déficit calórico."></textarea>
+          </div>
+          <div class="fg"><label>Restricciones / preferencias</label>
+            <input type="text" id="chef-rest-domingo" placeholder="Sin frutos de mar, prefiero pollo..." />
+          </div>
+          <button class="btn" id="btn-chef-domingo" onclick="consultarChef('domingo')">
+            <i class="ti ti-send"></i> Planificar semana de faena
+          </button>
+          <div class="resp hidden" id="resp-chef-domingo"></div>
+        </div>
+
+        <!-- ESCENARIO GENERAL -->
+        <div class="escenario-card" id="esc-general">
+          <div class="esc-title"><i class="ti ti-tool-kitchen-2"></i> Consulta libre al chef</div>
+          <div class="esc-desc">Pedí una receta, sustituto de una comida, o cualquier idea culinaria según tus macros.</div>
+          <div class="fg"><label>Macros disponibles / contexto</label>
+            <textarea id="chef-macros-general" placeholder="Ej: Me quedan 50g proteína, 80g carbs para la cena. Tengo pollo, arroz, huevos."></textarea>
+          </div>
+          <div class="fg"><label>¿Qué querés?</label>
+            <textarea id="chef-consulta-general" placeholder="Ej: Dame 3 opciones de cena, quiero sustituir el pollo de hoy, algo rápido para el lunch en faena..."></textarea>
+          </div>
+          <button class="btn" id="btn-chef-general" onclick="consultarChef('general')">
+            <i class="ti ti-send"></i> Consultar al chef
+          </button>
+          <div class="resp hidden" id="resp-chef-general"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ COMPRAS ══════════════════════════════ -->
+    <div class="panel" id="panel-compras">
+      <div id="ctx-compras"></div>
+      <div class="st"><i class="ti ti-shopping-cart"></i> Planificador de Compras</div>
+
+      <div class="info-card">
+        <div class="info-pill"><i class="ti ti-info-circle"></i> Basado en nutricionista + chef</div>
+      </div>
+
+      <div class="fg"><label>Plan nutricional / menú de referencia</label>
+        <textarea id="co-plan" placeholder="Pegá acá el plan del chef o de la nutricionista para que arme la lista de compras..."></textarea>
+      </div>
+      <div class="fg"><label>Presupuesto</label>
+        <select id="co-presupuesto">
+          <option value="ajustado">Ajustado — priorizo lo esencial</option>
+          <option value="normal">Normal — buena relación precio/calidad</option>
+          <option value="sin límite">Holgado — calidad ante todo</option>
+        </select>
+      </div>
+      <div class="fg"><label>¿Para qué período?</label>
+        <select id="co-periodo">
+          <option value="semana faena (lunes-jueves)">Semana de faena (Lunes–Jueves)</option>
+          <option value="fin de semana (jueves pm - domingo)">Fin de semana (Jueves PM–Domingo)</option>
+          <option value="semana completa">Semana completa</option>
+        </select>
+      </div>
+      <div class="fg"><label>¿Algo que ya tenés en casa?</label>
+        <textarea id="co-tiene" placeholder="Ej: Arroz, aceite de oliva, huevos, avena..."></textarea>
+      </div>
+      <button class="btn" id="btn-compras" onclick="consultar('compras')">
+        <i class="ti ti-send"></i> Generar lista de compras
+      </button>
+
+      <div class="ql">Consultas rápidas</div>
+      <div class="quick-list">
+        <button class="qq" onclick="quickC('Generá una lista de compras completa para la semana de faena, organizada por categorías (proteínas, carbohidratos, vegetales, otros) y con cantidades específicas.')">Lista semana faena por categorías</button>
+        <button class="qq" onclick="quickC('¿Qué suplementos deportivos realmente justifican su costo para mi objetivo de definición muscular? Dame opciones con evidencia.')">Suplementos que valen la pena</button>
+        <button class="qq" onclick="quickC('Armá una lista de compras de fin de semana enfocada en lo que voy a cocinar para meal prep de la semana.')">Lista de compras para meal prep</button>
+      </div>
+      <div class="resp hidden" id="resp-compras"></div>
+    </div>
+
+    <!-- ══════════════════════════════ DIARIO ══════════════════════════════ -->
+    <div class="panel" id="panel-diario">
+      <div class="st"><i class="ti ti-notebook"></i> Diario del Día</div>
+
+      <!-- Registro hoy -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px;">
+        <div style="font-family:var(--font-d);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+          <i class="ti ti-pencil" style="color:var(--accent);"></i> Registrar hoy — <span id="hoy-fecha"></span>
+        </div>
+
+        <div class="fg"><label>¿Qué comiste hoy?</label>
+          <textarea id="d-comidas" placeholder="Desayuno: avena 80g, 2 huevos, plátano. Almuerzo: arroz 150g, pollo 200g. Snack: yogur. Cena: ..."></textarea>
+        </div>
+
+        <div class="macro-grid">
+          <div class="macro-cell"><input type="number" id="d-calorias" placeholder="2000" inputmode="numeric" /><div class="ml">Kcal</div></div>
+          <div class="macro-cell"><input type="number" id="d-proteina" placeholder="160" inputmode="numeric" /><div class="ml">Prot g</div></div>
+          <div class="macro-cell"><input type="number" id="d-carbs" placeholder="200" inputmode="numeric" /><div class="ml">Carbs g</div></div>
+          <div class="macro-cell"><input type="number" id="d-grasas" placeholder="60" inputmode="numeric" /><div class="ml">Gras g</div></div>
+        </div>
+
+        <div class="fg" style="margin-top:10px;"><label>Entrenamiento de hoy</label>
+          <textarea id="d-rutina" placeholder="Ej: Pecho + tríceps — press banca 4x8 a 80kg, fondos 3x12, cruces 3x15. Cardio 15 min."></textarea>
+        </div>
+
+        <div class="fg"><label>¿Cómo te sentiste? (energía, sueño, dolores...)</label>
+          <textarea id="d-bienestar" placeholder="Energía alta, dormí 7h, leve molestia en hombro derecho, buena digestión..."></textarea>
+        </div>
+
+        <button class="btn" id="btn-resumen" onclick="generarResumen()">
+          <i class="ti ti-sparkles"></i> Generar resumen inteligente
+        </button>
+        <div class="resp hidden" id="resp-diario"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="st" style="font-size:14px;"><i class="ti ti-history"></i> Resúmenes anteriores</div>
+      <div id="historial-resumenes"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// ⚠️  REEMPLAZÁ 'TU_API_KEY_AQUI' con tu clave de Anthropic
+//     Conseguila en: https://console.anthropic.com/
+// ══════════════════════════════════════════════════════════
+const API_KEY = 'TU_API_KEY_AQUI';
+
+// ─── PERFIL FIJO DE NICO ───────────────────────────────────────────────────
+const PERFIL = `
+PERFIL DEL USUARIO (datos fijos, no preguntar):
+- Nombre: Nico
+- Fecha de nacimiento: 01/07/1992 (33 años)
+- Altura: 1,74 m
+- Peso actual: 78 kg
+- Objetivo general: definición muscular de élite (quedar como un atleta con masa muscular visible y muy baja grasa corporal)
+- Contexto laboral: trabaja en faena (obra) de lunes a jueves
+  * Lunes: llega a faena y toma el DESAYUNO allí (primer comida del día en faena)
+  * Martes y miércoles: día completo en faena
+  * Jueves: está en faena hasta las 15:00; a partir de ~19:30 tiene libertad
+  * Viernes, sábado y domingo: en casa, sin restricciones de faena
+`;
+
+// ─── ESTADOS ───────────────────────────────────────────────────────────────
+let objetivoActual = 'deficit';
+let entrenaHoy = 'si';
+let gymActual = 'gimnasio completo';
+
+function setObjetivo(val, btn) {
+  objetivoActual = val;
+  document.querySelectorAll('#obj-deficit,#obj-mantenimiento,#obj-superavit').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setEntrena(val, btn) {
+  entrenaHoy = val;
+  document.querySelectorAll('#train-si,#train-no').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setGym(val, btn) {
+  gymActual = val;
+  document.querySelectorAll('#gym-completo,#gym-faena,#gym-casa,#gym-aire').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ─── DÍA / CONTEXTO ────────────────────────────────────────────────────────
+function getDayContext() {
+  const d = new Date();
+  const dia = d.getDay(); // 0=dom,1=lun,2=mar,3=mie,4=jue,5=vie,6=sab
+  const hora = d.getHours() + d.getMinutes()/60;
+  if (dia === 1) return { label:'Lunes — Faena', tipo:'faena', badge:'faena', desc:'Llegás a faena. Desayuno en faena.' };
+  if (dia === 2) return { label:'Martes — Faena', tipo:'faena', badge:'faena', desc:'Día completo en faena.' };
+  if (dia === 3) return { label:'Miércoles — Faena', tipo:'faena', badge:'faena', desc:'Día completo en faena.' };
+  if (dia === 4 && hora < 15) return { label:'Jueves AM — Faena hasta 15:00', tipo:'faena-jueves', badge:'transicion', desc:'Estás en faena hasta las 15:00. Planificá comidas hasta ese horario.' };
+  if (dia === 4 && hora >= 19.5) return { label:'Jueves PM — libre desde 19:30', tipo:'jueves-pm', badge:'transicion', desc:'Ya estás libre. Planificás el fin de semana.' };
+  if (dia === 4) return { label:'Jueves — transición', tipo:'jueves-pm', badge:'transicion', desc:'Día de transición faena → hogar.' };
+  if (dia === 5) return { label:'Viernes — Casa', tipo:'casa', badge:'normal', desc:'Fin de semana en casa.' };
+  if (dia === 6) return { label:'Sábado — Casa', tipo:'casa', badge:'normal', desc:'Fin de semana en casa.' };
+  if (dia === 0) return { label:'Domingo — Casa / Prep semana', tipo:'domingo', badge:'normal', desc:'Día de meal prep para la semana de faena.' };
+  return { label:'Hoy', tipo:'normal', badge:'normal', desc:'' };
+}
+
+function initDayBadge() {
+  const ctx = getDayContext();
+  const badge = document.getElementById('day-badge');
+  if (badge) { badge.textContent = ctx.label; badge.className = 'day-badge ' + ctx.badge; }
+  const pill = document.getElementById('pill-contexto-dia');
+  if (pill) { pill.innerHTML = `<i class="ti ti-map-pin" style="font-size:13px;color:var(--accent);"></i> ${ctx.desc}`; }
+  // Chef: mostrar escenario automático
+  const ctx2 = getDayContext();
+  updateChefScenario(ctx2.tipo);
+}
+
+function updateChefScenario(tipo) {
+  const escJueves = document.getElementById('esc-jueves');
+  const escDomingo = document.getElementById('esc-domingo');
+  const escGeneral = document.getElementById('esc-general');
+  const pill = document.getElementById('chef-scenario-pill');
+
+  escJueves.style.display = 'none';
+  escDomingo.style.display = 'none';
+  escGeneral.style.display = 'block';
+
+  if (tipo === 'jueves-pm') {
+    escJueves.style.display = 'block';
+    if(pill) pill.innerHTML = `<span class="scenario-pill jueves"><i class="ti ti-calendar-event"></i> Escenario Jueves PM activo</span>`;
+  } else if (tipo === 'domingo') {
+    escDomingo.style.display = 'block';
+    if(pill) pill.innerHTML = `<span class="scenario-pill domingo"><i class="ti ti-backpack"></i> Escenario Domingo — Prep semana activo</span>`;
+  } else {
+    if(pill) pill.innerHTML = `<span class="scenario-pill normal"><i class="ti ti-tool-kitchen-2"></i> Consulta libre</span>`;
+  }
+}
+
+// ─── STORAGE ───────────────────────────────────────────────────────────────
+function getSummaries() {
+  try { return JSON.parse(localStorage.getItem('nico-coach-summaries') || '[]'); } catch { return []; }
+}
+function saveSummaries(arr) {
+  try { localStorage.setItem('nico-coach-summaries', JSON.stringify(arr.slice(-30))); } catch {}
+}
+
+// ─── CONTEXT BANNERS ───────────────────────────────────────────────────────
+function renderContextBanners() {
+  const summaries = getSummaries();
+  if (!summaries.length) return;
+  const latest = summaries[summaries.length - 1];
+  const snippet = latest.contextoMañana || latest.text.slice(0, 220) + '...';
+  ['nutricion','entrenamiento','chef','compras'].forEach(p => {
+    const el = document.getElementById('ctx-' + p);
+    if (!el) return;
+    el.innerHTML = `<div class="ctx-banner"><i class="ti ti-info-circle"></i>
+      <div class="ctx-banner-text"><strong>Resumen del ${latest.date}</strong>${snippet}</div></div>`;
+  });
+  // Ocultar campo última rutina si hay resumen
+  const urf = document.getElementById('ultima-rutina-field');
+  if (urf) urf.style.display = summaries.length ? 'none' : 'block';
+}
+
+function renderHistorial() {
+  const el = document.getElementById('historial-resumenes');
+  const summaries = getSummaries();
+  if (!summaries.length) {
+    el.innerHTML = `<div class="empty-state"><i class="ti ti-notebook"></i><p>Sin resúmenes guardados aún.<br>Registrá tu primer día arriba.</p></div>`;
+    return;
+  }
+  el.innerHTML = [...summaries].reverse().map(s => `
+    <div class="summary-card">
+      <div class="summary-date">${s.date}</div>
+      ${s.macros ? `<div class="mbadges">
+        <span class="mb k">${s.macros.calorias} kcal</span>
+        <span class="mb p">${s.macros.proteina}g prot</span>
+        <span class="mb c">${s.macros.carbs}g carbs</span>
+        <span class="mb g">${s.macros.grasas}g gras</span>
+      </div>` : ''}
+      <div class="summary-text">${s.text.slice(0, 320)}${s.text.length > 320 ? '...' : ''}</div>
+      ${s.text.length > 320 ? `<button class="show-more" onclick="expandS(this,\`${s.text.replace(/`/g,"'")}\`)">Ver completo ↓</button>` : ''}
+      <div style="margin-top:8px;">
+        <button class="btn danger" style="margin-bottom:0;padding:7px;font-size:11px;" onclick="borrarResumen('${s.key}')"><i class="ti ti-trash"></i> Borrar este resumen</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function expandS(btn, full) {
+  btn.previousElementSibling.textContent = full;
+  btn.remove();
+}
+
+function borrarResumen(key) {
+  if (!confirm('¿Borrar este resumen? La IA olvidará ese día.')) return;
+  let arr = getSummaries().filter(s => s.key !== key);
+  saveSummaries(arr);
+  renderHistorial();
+  renderContextBanners();
+}
+
+// ─── TABS ──────────────────────────────────────────────────────────────────
+function switchTab(tab, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'diario') renderHistorial();
+}
+
+// ─── QUICK FILL ────────────────────────────────────────────────────────────
+function quickN(t) { document.getElementById('n-extra').value = t; }
+function quickE(t) { document.getElementById('e-consulta').value = t; }
+function quickC(t) { document.getElementById('co-plan').value = t; }
+
+// ─── CONTEXTO PREVIO ───────────────────────────────────────────────────────
+function getLatestContext() {
+  const s = getSummaries();
+  if (!s.length) return '';
+  const l = s[s.length - 1];
+  return `\n\n[RESUMEN DEL DÍA ANTERIOR — ${l.date}]:\n${l.contextoMañana || l.text.slice(0, 500)}\n[FIN RESUMEN]\n\n`;
+}
+
+// ─── PROMPTS ───────────────────────────────────────────────────────────────
+const SP = {
+nutricion: `Sos una nutricionista deportiva de élite especializada en recomposición corporal y definición muscular.
+${PERFIL}
+Tu tarea es analizar lo que Nico ya comió en el día y planificar el resto de las comidas para cerrar el día de forma óptima según su objetivo (déficit / mantención / superávit) y si va a entrenar o no.
+Siempre considerá el contexto del día (faena o casa), los horarios típicos y la logística (comida transportable si está en faena).
+Sé específica: indicá gramos, horarios, opciones concretas. Máximo 500 palabras. En español rioplatense.`,
+
+entrenamiento: `Sos un preparador físico de élite especializado en definición muscular y rendimiento atlético.
+${PERFIL}
+Tu tarea es diseñar la rutina del día considerando:
+- Objetivo (definición muscular de élite)
+- Lesiones o restricciones del día
+- Lugar donde entrena
+- Qué hizo en sesiones anteriores (para no repetir grupos musculares sin recuperación)
+Si no hay resumen del día anterior, preguntás directamente cuál fue la última rutina antes de diseñar.
+Sé específico: ejercicios, series, repeticiones, descansos, intensidad (RPE o % de RM). Máximo 500 palabras. En español rioplatense.`,
+
+chef: `Sos un chef deportivo de élite especializado en comida práctica para deportistas con objetivos de definición.
+${PERFIL}
+Tu tarea es armar opciones de menú basadas en los macros indicados por la nutricionista.
+Siempre ofrecé 2-3 opciones para cada comida, permitiendo sustituir cualquier opción si no le gusta.
+Sé práctico, sabroso y considera la logística (faena = transportable, fin de semana = más libre).
+Incluí macros aproximados por opción. Máximo 600 palabras. En español rioplatense.`,
+
+chefJueves: `Sos un chef deportivo de élite.
+${PERFIL}
+Escenario: es jueves después de las 19:30. Nico acaba de llegar de faena y tiene libre el resto del jueves, viernes, sábado y domingo.
+Planificá las comidas para: jueves noche, viernes (desayuno, almuerzo, cena, snacks), sábado y domingo.
+Sin restricción de transporte ni cadena de frío, puede cocinar libremente. Ofrecé opciones variadas y sabrosas.
+Para cada comida dá 2 alternativas. Indicá macros aproximados. Máximo 700 palabras. En español rioplatense.`,
+
+chefDomingo: `Sos un chef deportivo de élite.
+${PERFIL}
+Escenario: es domingo, día de meal prep para la semana de trabajo.
+Planificá la alimentación completa para:
+- Lunes: Nico llega a faena y su primera comida es el DESAYUNO allí
+- Martes y miércoles: día completo en faena
+- Jueves: faena hasta las 15:00, después libre a partir de ~19:30
+Todo lo de faena debe ser TRANSPORTABLE (con o sin cadena de frío), fácil de calentar o comer frío, práctico.
+Armá un meal prep eficiente: qué cocinar el domingo, cómo almacenar, qué llevar cada día.
+Incluí macros por día. Máximo 700 palabras. En español rioplatense.`,
+
+compras: `Sos un planificador de compras inteligente para deportistas.
+${PERFIL}
+Tu base son los planes de la nutricionista y del chef. Armás listas de compras organizadas, eficientes y con cantidades exactas.
+Organizá por categorías: proteínas, carbohidratos, vegetales y frutas, lácteos y huevos, grasas y condimentos, otros.
+Indicá cantidades para no comprar de más ni de menos. Señalá qué se puede congelar o conservar. Máximo 500 palabras. En español rioplatense.`,
+
+resumen: `Sos el coach integral de Nico. Al final del día generás un resumen compacto que servirá de CONTEXTO para el día siguiente.
+${PERFIL}
+El resumen debe incluir:
+1. RESUMEN DEL DÍA (2-3 líneas): balance general.
+2. NUTRICIÓN: evaluación de macros, calidad, timing, cumplimiento del objetivo (déficit/superávit).
+3. ENTRENAMIENTO: grupo muscular trabajado, volumen, intensidad, observaciones.
+4. BIENESTAR: energía, sueño, molestias físicas.
+5. ✅ LO QUE ESTUVO BIEN (2-3 puntos).
+6. 🎯 MEJORAR MAÑANA (2-3 acciones concretas).
+7. CONTEXTO PARA MAÑANA (1 párrafo conciso): todo lo que la IA necesita saber para planificar bien el día siguiente — grupo muscular trabajado hoy, macros del día, estado físico, pendientes. Este párrafo reemplaza toda la memoria anterior.
+Directo, motivador, específico. En español rioplatense. Máximo 550 palabras.`
+};
+
+// ─── CALL API ──────────────────────────────────────────────────────────────
+async function callAPI(systemPrompt, userMsg, btnId, respId) {
+  const btn = document.getElementById(btnId);
+  const resp = document.getElementById(respId);
+  btn.disabled = true;
+  resp.classList.remove('hidden');
+  resp.classList.add('loading');
+  resp.textContent = 'Consultando al coach de élite...';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1200, system:systemPrompt, messages:[{role:'user',content:userMsg}] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content?.map(b => b.text || '').join('') || 'Sin respuesta.';
+    resp.classList.remove('loading');
+    resp.textContent = text;
+    return text;
+  } catch(e) {
+    resp.classList.remove('loading');
+    resp.textContent = '❌ Error: ' + (e.message || 'Verificá tu API key y conexión.');
+    return null;
+  } finally { btn.disabled = false; }
+}
+
+// ─── CONSULTAR ─────────────────────────────────────────────────────────────
+async function consultar(tipo) {
+  const ctx = getLatestContext();
+  const dayCtx = getDayContext();
+  let msg = '';
+
+  if (tipo === 'nutricion') {
+    const comido = document.getElementById('n-comido').value;
+    const extra = document.getElementById('n-extra').value;
+    const ctxDia = document.getElementById('n-contexto-dia').value;
+    msg = `${ctx}Objetivo del día: ${objetivoActual}.\n¿Entrena hoy? ${entrenaHoy}.\nContexto del día: ${ctxDia} (${dayCtx.desc})\nLo que ya comió: ${comido || 'Nada registrado aún.'}\nConsulta adicional: ${extra || 'Planificá el resto del día.'}`;
+  }
+  else if (tipo === 'entrenamiento') {
+    const lesion = document.getElementById('e-lesion').value;
+    const ultima = document.getElementById('e-ultima').value;
+    const consulta = document.getElementById('e-consulta').value;
+    const hasSummary = getSummaries().length > 0;
+    msg = `${ctx}Lugar de entrenamiento: ${gymActual}.\nLesiones/restricciones hoy: ${lesion || 'Ninguna.'}\n${!hasSummary && ultima ? 'Última rutina realizada: ' + ultima + '\n' : ''}Consulta: ${consulta || 'Armá mi rutina de hoy.'}`;
+  }
+  else if (tipo === 'compras') {
+    const plan = document.getElementById('co-plan').value;
+    const pres = document.getElementById('co-presupuesto').value;
+    const periodo = document.getElementById('co-periodo').value;
+    const tiene = document.getElementById('co-tiene').value;
+    msg = `${ctx}Período: ${periodo}.\nPresupuesto: ${pres}.\nPlan de referencia (nutricionista/chef): ${plan || 'No especificado, usá criterio de élite.'}\nYa tiene en casa: ${tiene || 'No indicado.'}`;
+  }
+
+  await callAPI(SP[tipo], msg, 'btn-' + tipo, 'resp-' + tipo);
+}
+
+async function consultarChef(escenario) {
+  const ctx = getLatestContext();
+  let msg = '', sp = SP.chef, btnId = '', respId = '';
+
+  if (escenario === 'jueves') {
+    const macros = document.getElementById('chef-macros-jueves').value;
+    const rest = document.getElementById('chef-rest-jueves').value;
+    msg = `${ctx}Macros objetivo: ${macros || 'déficit calórico estándar para definición.'}\nRestricciones: ${rest || 'Ninguna.'}`;
+    sp = SP.chefJueves; btnId = 'btn-chef-jueves'; respId = 'resp-chef-jueves';
+  } else if (escenario === 'domingo') {
+    const macros = document.getElementById('chef-macros-domingo').value;
+    const rest = document.getElementById('chef-rest-domingo').value;
+    msg = `${ctx}Macros objetivo: ${macros || 'déficit calórico estándar para definición.'}\nRestricciones: ${rest || 'Ninguna.'}`;
+    sp = SP.chefDomingo; btnId = 'btn-chef-domingo'; respId = 'resp-chef-domingo';
+  } else {
+    const macros = document.getElementById('chef-macros-general').value;
+    const consulta = document.getElementById('chef-consulta-general').value;
+    msg = `${ctx}Macros disponibles/contexto: ${macros || 'No especificado.'}\nConsulta: ${consulta || 'Dame opciones de comida.'}`;
+    sp = SP.chef; btnId = 'btn-chef-general'; respId = 'resp-chef-general';
+  }
+
+  await callAPI(sp, msg, btnId, respId);
+}
+
+// ─── RESUMEN DIARIO ────────────────────────────────────────────────────────
+async function generarResumen() {
+  const comidas = document.getElementById('d-comidas').value;
+  const calorias = document.getElementById('d-calorias').value;
+  const proteina = document.getElementById('d-proteina').value;
+  const carbs = document.getElementById('d-carbs').value;
+  const grasas = document.getElementById('d-grasas').value;
+  const rutina = document.getElementById('d-rutina').value;
+  const bienestar = document.getElementById('d-bienestar').value;
+
+  if (!comidas && !rutina) { alert('Completá al menos las comidas o el entrenamiento del día.'); return; }
+
+  const today = new Date().toLocaleDateString('es-CL', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+  const macroStr = calorias ? `Macros registrados: ${calorias} kcal | ${proteina}g proteína | ${carbs}g carbs | ${grasas}g grasas.` : 'Sin macros exactos registrados.';
+  const msg = `Fecha: ${today}\n${macroStr}\nComidas: ${comidas || 'No detalladas.'}\nEntrenamiento: ${rutina || 'Sin registro.'}\nBienestar: ${bienestar || 'Sin registro.'}\n\nGenerá el resumen completo del día.`;
+
+  const text = await callAPI(SP.resumen, msg, 'btn-resumen', 'resp-diario');
+  if (!text) return;
+
+  const contextoMatch = text.match(/CONTEXTO PARA MA[ÑN]ANA[^\n]*\n([\s\S]{50,500})/i);
+  const contextoMañana = contextoMatch ? contextoMatch[1].trim() : text.slice(-400);
+
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const dateLabel = new Date().toLocaleDateString('es-CL', { weekday:'long', day:'2-digit', month:'long' });
+  const summary = {
+    key: todayKey, date: dateLabel, text, contextoMañana,
+    macros: calorias ? { calorias, proteina, carbs, grasas } : null
+  };
+
+  let arr = getSummaries();
+  const idx = arr.findIndex(s => s.key === todayKey);
+  if (idx >= 0) arr[idx] = summary; else arr.push(summary);
+  saveSummaries(arr);
+  renderContextBanners();
+  renderHistorial();
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+document.getElementById('hoy-fecha').textContent =
+  new Date().toLocaleDateString('es-CL', { weekday:'long', day:'2-digit', month:'long' });
+initDayBadge();
+renderContextBanners();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
